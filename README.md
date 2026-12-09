@@ -11,3 +11,5 @@ Add one case of Field Notes pads. Six units cost $18.00 at $3.00 each. Add a sec
 ## Run locally
 
 Run `npm test` with Node.js, then `npm start` with Python 3 and open `http://localhost:8000`. No dependencies need installing for the app. `project.mjs` owns pricing and inventory changes, and `app.mjs` handles browser storage and rendering. Stock decreases when an order is recorded and receipt rows retain the agreed prices.
+
+The storefront photograph is an original generated illustration of the fictional inventory.

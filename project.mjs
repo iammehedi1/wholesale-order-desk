@@ -56,32 +56,27 @@ export function apply(state, action, input) {
 
 export function view(state) {
   const order = invoice(state);
-  return {
-    facts: [['Wholesale minimum', money(minimum)], ['Current subtotal', money(order.total)], ['Orders placed', state.orders.length]],
-    panels: [
-      {
-        title: 'Available stock',
-        hint: 'Prices are per unit. Each case contains a fixed number of units.',
-        content: `<div class="catalog">${state.products.map(p => `<article><div><h3>${cell(p.name)}</h3><p>${cell(p.id)} · ${p.pack} per case · ${Math.floor(p.stock / p.pack)} cases available</p><p>${money(p.rate)} per unit at ${p.tier}+ units</p></div>
-          <div class="price"><strong>${money(p.retail)} / unit</strong>
-          ${form('add', [field('cases', `Cases of ${p.name}`, { type: 'number', min: 1, value: 1 })], 'Add cases', p.id)}</div></article>`).join('')}</div>`,
-      },
-      {
-        title: 'Current order',
-        hint: order.total >= minimum ? 'This order meets the minimum.' : `${money(minimum - order.total)} to reach the wholesale minimum.`,
-        content: order.lines.map(row => `<div class="cart-item"><strong>${cell(row.name)}</strong><p>${row.units} units at ${money(row.unitPrice)} · ${money(row.total)}</p>
-          ${form('update', [field('cases', `Update cases of ${row.name}`, {type: 'number', min: 1, value: row.cases})], 'Update', row.id)}
-          ${button('remove', 'Remove', row.id)}</div>`).join('') + summary([['Order total', money(order.total)]]) + `<div class="toolbar">${button('place', 'Place order', '', 'primary')}</div>`,
-      },
-      {
-        title: 'Order history',
-        wide: true,
-        content: table(['Order', 'SKUs', 'Total', 'Export'], state.orders.map(item => [
-          cell(item.id), item.lines.length, money(item.total), button('export', 'Download CSV', item.id),
-        ]), 'Orders appear here after you place them.'),
-      },
-    ],
-  };
+  return `<section class="supply-intro"><div><h1>Stock your shelves.</h1><p>Stationery by the case. Build your order and see volume prices as you go.</p><a class="catalog-link" href="#catalogue">Shop the catalogue</a></div><img src="./catalogue.webp" alt="Notebook, pencils, planner pad and kraft mailers on a paper worktop" width="960" height="640" fetchpriority="high"></section>
+    <div class="ordering"><section id="catalogue" aria-labelledby="catalogue-title"><header class="catalog-header"><h2 id="catalogue-title">Stationery catalogue</h2><span>${state.products.length} products</span></header>
+      <div class="products">${state.products.map(p => {
+        const cases = state.cart[p.id] ?? 0;
+        const row = line(p, cases);
+        const breakCases = Math.ceil(p.tier / p.pack);
+        const toBreak = Math.max(0, breakCases - cases);
+        return `<article><div class="product-meta"><span>${cell(p.id)}</span><span>${Math.floor(p.stock / p.pack)} cases available</span></div>
+          <h3>${cell(p.name)}</h3><p>${p.pack} units per case</p>
+          <dl class="price-ladder"><div class="${toBreak ? 'active-price' : ''}"><dt>Standard</dt><dd>${money(p.retail)}<small> / unit</small></dd></div>
+          <div class="${toBreak ? '' : 'active-price'}"><dt>${breakCases}+ cases</dt><dd>${money(p.rate)}<small> / unit</small></dd></div></dl>
+          <p class="tier-note">${toBreak ? `Add ${toBreak} ${toBreak === 1 ? 'case' : 'cases'} to unlock volume price` : `Volume pricing applied at ${money(row.unitPrice)} per unit`}</p>
+          ${form('add', [field('cases', `Cases of ${p.name}`, {type:'number', min:1, value:1})], 'Add cases', p.id)}
+          </article>`;
+      }).join('')}</div></section>
+      <aside id="order-pad" class="order-pad" aria-labelledby="order-title"><h2 id="order-title">Your order</h2><p class="minimum">${order.total >= minimum ? 'Wholesale minimum reached' : `${money(minimum-order.total)} to reach the ${money(minimum)} minimum`}</p>
+      ${order.lines.length ? order.lines.map(row=>`<div class="cart-item"><strong>${cell(row.name)}</strong><p>${row.units} units at ${money(row.unitPrice)} · ${money(row.total)}</p>
+        ${form('update', [field('cases', `Update cases of ${row.name}`, {type:'number', min:1, value:row.cases})], 'Update', row.id)}
+        ${button('remove','Remove',row.id)}</div>`).join('') : '<p class="empty">Add your first case from the catalogue.</p>'}
+      <div id="facts">${summary([['Current subtotal',money(order.total)]])}</div><div class="toolbar">${button('place','Place order','','primary')}</div></aside></div>
+      <section id="history" class="history-section"><h2>Order history</h2>${table(['Order','SKUs','Total','Export'],state.orders.map(item=>[cell(item.id),item.lines.length,money(item.total),button('export','Download CSV',item.id)]),'Orders appear here after you place them.')}</section>`;
 }
 
 export function exportRows(state, input) {
