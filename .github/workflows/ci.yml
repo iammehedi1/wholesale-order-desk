@@ -22,8 +22,18 @@ jobs:
         run: npm run coverage
       - name: Sample output is reproducible from the code
         run: npm run sample && git diff --exit-code docs/
+      - name: Assemble site (app files only)
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir _site
+          cp -R index.html *.mjs *.css fonts .nojekyll _site/
+          for f in *.webp *.png *.jpg *.svg; do [ -e "$f" ] && cp "$f" _site/; done
+          rm -f _site/*.test.mjs
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+  # Separate job so a failed deploy can be re-run without re-uploading the artifact.
   pages:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -34,13 +44,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Assemble site (app files only)
-        run: |
-          mkdir _site
-          cp -R index.html *.mjs *.css fonts .nojekyll _site/
-          for f in *.webp *.png *.jpg *.svg; do [ -e "$f" ] && cp "$f" _site/; done
-          rm -f _site/*.test.mjs
-      - uses: actions/upload-pages-artifact@v3
       - id: deploy
         uses: actions/deploy-pages@v4
