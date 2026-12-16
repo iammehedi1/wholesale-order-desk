@@ -2,8 +2,9 @@
 
 ## v1.1.0 - 2026-12-16
 
-- Tested commit: `37bcc05` (code); this file is added in the next commit, which CI also runs.
-- CI run: https://github.com/iammehedi1/wholesale-order-desk/actions/runs/49773070811 (test: success, pages: success)
+- Tested commit: `37bcc05` (code), then `6ee2bef` (workflow only). The commit that adds this file is the release tag; CI runs on it too.
+- CI runs: https://github.com/iammehedi1/wholesale-order-desk/actions/runs/49773070811 and https://github.com/iammehedi1/wholesale-order-desk/actions/runs/49773637266 (test: success, pages: success)
+- One deploy attempt failed with a GitHub artifact-metadata race ("No artifacts named github-pages"), and the job re-run then saw two artifacts. The Pages artifact is now uploaded by the test job and deployed by a separate job, so a deploy can be re-run safely.
 - Pages: https://iammehedi1.github.io/wholesale-order-desk/ (now deployed from GitHub Actions; previously the legacy branch build)
 
 ### Checks run locally (macOS, Node 23)
