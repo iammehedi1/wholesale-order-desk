@@ -2,6 +2,7 @@
 
 ## v1.1.1 - 2026-12-16
 
+- After the tag: the Pages artifact is named `github-pages-<run_attempt>` in upload and deploy so a re-run can never find two artifacts; `package.json` version set to 1.1.1. CI-only change.
 - Fixes a listener leak in `app.mjs` introduced in v1.1.0 (found by reading the diff while porting the change to the sibling demos). Unit tests unchanged (19 pass locally); browser order flow re-run against the published URL after deploy.
 
 ## v1.1.0 - 2026-12-16
