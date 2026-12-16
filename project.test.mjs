@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { apply, exportRows, invoice, line, minimum, seed, view } from './project.mjs';
+import { apply, exportRows, invoice, line, minimum, seed, validate, view } from './project.mjs';
 
 const pad = () => seed().products[0]; // PAP-24: 6 per case, $3.00 standard, $2.50 from 12 units
 
@@ -150,4 +150,13 @@ test('property: 300 random sessions never oversell, lose units or misprice a lin
       }
     }
   }
+});
+
+
+test('validation reports each invalid field and no error for valid input', () => {
+  const state = seed();
+  assert.deepEqual(validate(state, 'add', { id: 'PAP-24', cases: '17' }), [{ field: 'cases', message: 'Only 16 cases of Field Notes pad are available.' }]);
+  assert.deepEqual(validate(state, 'add', { id: 'PAP-24', cases: 'x' }), [{ field: 'cases', message: 'Cases must be a whole number from 1 to 99999.' }]);
+  assert.deepEqual(validate(state, 'place', {}), [{ message: 'Add $100.00 more to reach the wholesale minimum.' }]);
+  assert.deepEqual(validate(state, 'add', { id: 'PAP-24', cases: 1 }), []);
 });

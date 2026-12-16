@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-16
+
+- Validation reports every invalid field through `validate` in `project.mjs`, and `apply` uses the same checks. Every invalid field gets `aria-invalid="true"` and an `aria-describedby` pointing at its own message; valid fields lose stale attributes. The error summary is placed inside the form or action container and receives focus.
+- Tests: added per-field validation tests and an `app.test.mjs` DOM-stub test (21 tests total). Local `npm run coverage` and `npm run sample` pass; CI, browser and published URL checks are not run yet.
+
 ## 1.1.1 - 2026-12-16
 
 - Fix: every successful action attached another "Reset demo data" listener, so one reset click could run the reset several times. The listener is now attached once at start-up.

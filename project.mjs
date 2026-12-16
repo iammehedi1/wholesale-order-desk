@@ -31,11 +31,45 @@ export function invoice(state) {
   return { lines, total: lines.reduce((sum, item) => sum + item.total, 0), savings: lines.reduce((sum, item) => sum + item.savings, 0) };
 }
 
-export function apply(state, action, input) {
+export function validate(state, action, input) {
+  const errors = [];
   if (action === 'place') {
     const order = invoice(state);
-    requireThat(order.total >= minimum, `Add ${money(minimum - order.total)} more to reach the wholesale minimum.`);
-    for (const row of order.lines) requireThat(row.units <= get(state.products, row.id).stock, `${row.name} exceeds available stock.`);
+    if (order.total < minimum) errors.push({ message: `Add ${money(minimum - order.total)} more to reach the wholesale minimum.` });
+    for (const row of order.lines) {
+      if (row.units > get(state.products, row.id).stock) errors.push({ message: `${row.name} exceeds available stock.` });
+    }
+    return errors;
+  }
+
+  let product;
+  try {
+    product = get(state.products, input.id, 'SKU');
+  } catch (error) {
+    return [{ message: error.message }];
+  }
+  if (action === 'remove') return errors;
+  if (action !== 'add' && action !== 'update') return [{ message: 'Choose an available action.' }];
+
+  const current = action === 'add' ? state.cart[product.id] ?? 0 : 0;
+  let cases;
+  try {
+    cases = current + whole(input.cases, 'Cases');
+  } catch (error) {
+    return [{ field: 'cases', message: error.message }];
+  }
+  if (cases * product.pack > product.stock) {
+    errors.push({ field: 'cases', message: `Only ${plural(Math.floor(product.stock / product.pack), 'case')} of ${product.name} ${Math.floor(product.stock / product.pack) === 1 ? 'is' : 'are'} available.` });
+  }
+  return errors;
+}
+
+export function apply(state, action, input) {
+  const [problem] = validate(state, action, input);
+  requireThat(!problem, problem?.message);
+
+  if (action === 'place') {
+    const order = invoice(state);
     for (const row of order.lines) get(state.products, row.id).stock -= row.units;
     const id = serial('WH', state.next++);
     state.orders.unshift({ id, ...order });
@@ -49,10 +83,8 @@ export function apply(state, action, input) {
     return `${product.name} removed from the order.`;
   }
 
-  requireThat(action === 'add' || action === 'update', 'Choose an available action.');
   const current = action === 'add' ? state.cart[product.id] ?? 0 : 0;
   const cases = current + whole(input.cases, 'Cases');
-  requireThat(cases * product.pack <= product.stock, `Only ${plural(Math.floor(product.stock / product.pack), 'case')} of ${product.name} ${Math.floor(product.stock / product.pack) === 1 ? 'is' : 'are'} available.`);
   state.cart[product.id] = cases;
   return `${product.name}: ${plural(cases, 'case')} in the order.`;
 }
