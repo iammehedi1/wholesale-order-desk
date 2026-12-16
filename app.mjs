@@ -63,13 +63,7 @@ function perform(action, values, source) {
     const message = project.apply(candidate, action, values);
     localStorage.setItem(storageKey, JSON.stringify({ version: 1, data: candidate }));
     state = candidate;
-    document.querySelector('#reset-demo')?.addEventListener('click', () => {
-  localStorage.removeItem(storageKey);
-  state = project.seed();
-  draw();
-  announce('Demo data reset to the original synthetic records.');
-});
-draw();
+    draw();
     const target = [...main.querySelectorAll('[data-action]')].find(element =>
       element.tagName === source.tagName && element.dataset.action === action && element.dataset.id === source.dataset.id);
     if (target) (target.matches('form') ? target.querySelector('button') : target).focus({ preventScroll: true });

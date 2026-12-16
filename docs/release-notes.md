@@ -1,5 +1,9 @@
 # Release notes
 
+## v1.1.1 - 2026-12-16
+
+- Fixes a listener leak in `app.mjs` introduced in v1.1.0 (found by reading the diff while porting the change to the sibling demos). Unit tests unchanged (19 pass locally); browser order flow re-run against the published URL after deploy.
+
 ## v1.1.0 - 2026-12-16
 
 - Tested commit: `37bcc05` (code), then `6ee2bef` (workflow only). The commit that adds this file is the release tag; CI runs on it too.

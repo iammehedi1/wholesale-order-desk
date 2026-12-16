@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-16
+
+- Fix: every successful action attached another "Reset demo data" listener, so one reset click could run the reset several times. The listener is now attached once at start-up.
+
 ## 1.1.0 - 2026-12-16
 
 - Volume savings per line and per order, shown in the order pad.
