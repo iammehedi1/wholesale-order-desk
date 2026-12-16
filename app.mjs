@@ -4,17 +4,47 @@ import * as project from './project.mjs';
 const main = document.querySelector('#workspace');
 const feedback = document.querySelector('#feedback');
 const storageKey = 'demo:' + project.slug + ':v1';
-let state = readState();
+
+const integer = (value, min = 0) => Number.isSafeInteger(value) && value >= min;
+
+function validState(data) {
+  return data !== null && typeof data === 'object' && !Array.isArray(data)
+    && Array.isArray(data.products)
+    && data.products.every(product =>
+      product !== null && typeof product === 'object' && !Array.isArray(product)
+      && typeof product.id === 'string' && typeof product.name === 'string'
+      && integer(product.pack, 1) && integer(product.stock)
+      && integer(product.retail) && integer(product.rate) && integer(product.tier))
+    && data.cart !== null && typeof data.cart === 'object' && !Array.isArray(data.cart)
+    && Object.values(data.cart).every(value => integer(value, 1))
+    && Array.isArray(data.orders)
+    && data.orders.every(order =>
+      order !== null && typeof order === 'object' && !Array.isArray(order)
+      && typeof order.id === 'string' && integer(order.total) && integer(order.savings)
+      && Array.isArray(order.lines)
+      && order.lines.every(row =>
+        row !== null && typeof row === 'object' && !Array.isArray(row)
+        && typeof row.id === 'string' && typeof row.name === 'string'
+        && integer(row.cases, 1) && integer(row.units, 1)
+        && integer(row.unitPrice) && integer(row.total) && integer(row.savings)))
+    && integer(data.next, 1);
+}
 
 function readState() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && saved.version === 1) return saved.data;
+    if (saved && saved.version === 1) {
+      if (validState(saved.data)) return saved.data;
+      announce('Saved demo data could not be read. The example data has been loaded.', 'error');
+      return project.seed();
+    }
   } catch {
     announce('Saved demo data could not be read. The example data has been loaded.', 'error');
   }
   return project.seed();
 }
+
+let state = readState();
 
 function announce(message, tone = 'notice') {
   feedback.textContent = message;
@@ -118,7 +148,9 @@ main.addEventListener('submit', event => {
   perform(source.dataset.action, { id: source.dataset.id, ...Object.fromEntries(new FormData(source)) }, source);
 });
 document.querySelector('#reset-demo')?.addEventListener('click', () => {
-  localStorage.removeItem(storageKey);
+  try {
+    localStorage.removeItem(storageKey);
+  } catch {}
   state = project.seed();
   draw();
   announce('Demo data reset to the original synthetic records.');

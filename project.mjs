@@ -99,7 +99,7 @@ export function view(state) {
         const breakCases = Math.ceil(p.tier / p.pack);
         const toBreak = Math.max(0, breakCases - cases);
         return `<article><div class="product-meta"><span>${cell(p.id)}</span><span>${plural(Math.floor(p.stock / p.pack), 'case')} available</span></div>
-          <h3>${cell(p.name)}</h3><p>${p.pack} units per case</p>
+          <h3>${cell(p.name)}</h3><p>${cell(p.pack)} units per case</p>
           <dl class="price-ladder"><div class="${toBreak ? 'active-price' : ''}"><dt>Standard</dt><dd>${money(p.retail)}<small> / unit</small></dd></div>
           <div class="${toBreak ? '' : 'active-price'}"><dt>${breakCases}+ cases</dt><dd>${money(p.rate)}<small> / unit</small></dd></div></dl>
           <p class="tier-note">${toBreak ? `Add ${toBreak} ${toBreak === 1 ? 'case' : 'cases'} to unlock volume price` : `Volume pricing applied at ${money(row.unitPrice)} per unit`}</p>
@@ -107,11 +107,11 @@ export function view(state) {
           </article>`;
       }).join('')}</div></section>
       <aside id="order-pad" class="order-pad" aria-labelledby="order-title"><h2 id="order-title">Your order</h2><p class="minimum${order.total >= minimum ? ' met' : ''}">${order.total >= minimum ? 'Wholesale minimum reached' : `${money(minimum-order.total)} to reach the ${money(minimum)} minimum`}</p>
-      ${order.lines.length ? order.lines.map(row=>`<div class="cart-item"><strong>${cell(row.name)}</strong><p>${row.units} units at ${money(row.unitPrice)} · ${money(row.total)}</p>
-        <div class="cart-controls"><form data-action="update" data-id="${cell(row.id)}"><label><span>Cases<span class="sr-only"> of ${cell(row.name)}</span></span><input name="cases" type="number" min="1" value="${row.cases}" required></label><button type="submit">Update</button></form>
+      ${order.lines.length ? order.lines.map(row=>`<div class="cart-item"><strong>${cell(row.name)}</strong><p>${cell(row.units)} units at ${money(row.unitPrice)} · ${money(row.total)}</p>
+        <div class="cart-controls"><form data-action="update" data-id="${cell(row.id)}" novalidate><label><span>Cases<span class="sr-only"> of ${cell(row.name)}</span></span><input name="cases" type="number" min="1" value="${cell(row.cases)}" required></label><button type="submit">Update</button></form>
         ${button('remove','Remove',row.id)}</div></div>`).join('') : '<p class="empty">Add your first case from the catalogue.</p>'}
       <div id="facts">${summary([['Volume savings',money(order.savings)],['Current subtotal',money(order.total)]])}</div><div class="toolbar">${button('place','Place order','','primary')}</div></aside></div>
-      <section id="history" class="history-section"><h2>Order history</h2>${table(['Order','SKUs','Units','Total','Export'],state.orders.map(item=>[cell(item.id),item.lines.length,item.lines.reduce((sum,row)=>sum+row.units,0),money(item.total),button('export',`Download ${item.id} CSV`,item.id)]),'Orders appear here after you place them.')}</section>`;
+      <section id="history" class="history-section"><h2>Order history</h2>${table(['Order','SKUs','Units','Total','Export'],state.orders.map(item=>[cell(item.id),item.lines.length,cell(item.lines.reduce((sum,row)=>sum+row.units,0)),money(item.total),button('export',`Download ${item.id} CSV`,item.id)]),'Orders appear here after you place them.')}</section>`;
 }
 
 export function exportRows(state, input) {

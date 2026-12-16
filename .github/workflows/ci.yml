@@ -23,19 +23,19 @@ jobs:
       - name: Sample output is reproducible from the code
         run: npm run sample && git diff --exit-code docs/
       - name: Assemble site (app files only)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           mkdir _site
           cp -R index.html *.mjs *.css fonts .nojekyll _site/
           for f in *.webp *.png *.jpg *.svg; do [ -e "$f" ] && cp "$f" _site/; done
           rm -f _site/*.test.mjs
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
   # Artifact is named per attempt so a re-run never sees two "github-pages" artifacts.
   pages:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5

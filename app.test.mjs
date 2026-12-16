@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import * as project from './project.mjs';
 
 let activeElement = null;
 
@@ -71,11 +72,14 @@ class FakeElement {
 
 const main = new FakeElement('main');
 const feedback = new FakeElement('p');
+const reset = new FakeElement('button');
+reset.id = 'reset-demo';
 const document = {
   get activeElement() { return activeElement; },
   querySelector(selector) {
     if (selector === '#workspace') return main;
     if (selector === '#feedback') return feedback;
+    if (selector === '#reset-demo') return reset;
     return null;
   },
   createElement(tag) { return new FakeElement(tag); },
@@ -156,4 +160,36 @@ test('invalid fields get their own message and the form summary takes focus', ()
   assert.ok(nextSummary);
   assert.equal(document.activeElement, nextSummary);
   assert.match(nextSummary.textContent, /Add \$100\.00 more/);
+});
+
+test('reset still resets the demo when storage is unavailable', () => {
+  const originalRemoveItem = globalThis.localStorage.removeItem;
+  globalThis.localStorage.removeItem = () => { throw new Error('storage blocked'); };
+  try {
+    feedback.textContent = '';
+    for (const handler of reset.listeners.click) handler();
+    assert.match(main.innerHTML, /Stationery catalogue/);
+    assert.match(feedback.textContent, /Demo data reset/);
+  } finally {
+    globalThis.localStorage.removeItem = originalRemoveItem;
+  }
+});
+
+test('valid saved state is restored from localStorage', async () => {
+  const saved = project.seed();
+  project.apply(saved, 'add', { id: 'PAP-24', cases: 1 });
+  store.set('demo:wholesale-order-desk:v1', JSON.stringify({ version: 1, data: saved }));
+  feedback.textContent = '';
+  await import('./app.mjs?valid=1');
+  assert.ok(main.innerHTML.includes('class="cart-item"'));
+  assert.equal(feedback.textContent, '');
+});
+
+test('malformed saved state falls back to the seed without crashing', async () => {
+  store.set('demo:wholesale-order-desk:v1', JSON.stringify({ version: 1, data: {} }));
+  feedback.textContent = '';
+  await import('./app.mjs?corrupt=1');
+  assert.match(feedback.textContent, /could not be read/);
+  assert.ok(main.innerHTML.includes('Stationery catalogue'));
+  assert.ok(!main.innerHTML.includes('class="cart-item"'));
 });

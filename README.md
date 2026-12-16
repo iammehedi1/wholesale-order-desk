@@ -17,7 +17,7 @@ Wholesale ordering has rules a retail cart does not: you buy in case packs, the 
 ```sh
 git clone https://github.com/iammehedi1/wholesale-order-desk.git
 cd wholesale-order-desk
-npm test          # 21 tests, no dependencies to install
+npm test          # 30 tests, no dependencies to install
 npm start         # serves on http://127.0.0.1:11700
 ```
 
@@ -77,7 +77,7 @@ flowchart LR
 
 | Check | Where | Version |
 |---|---|---|
-| `npm run coverage` (node:test, 21 tests incl. an error-display test, line coverage of `project.mjs` + `ui.mjs`) | local and CI | Node 22 (CI), Node 24 (local) |
+| `npm run coverage` (node:test, 30 tests incl. error-display and saved-state tests, line coverage of `project.mjs` + `ui.mjs`) | local and CI | Node 22 (CI), Node 24 (local) |
 | `npm run sample` + `git diff --exit-code docs/` | CI | Node 22 |
 | Browser: 1440x900 and 390x844, keyboard tab order, 44px targets, no horizontal scroll, order flow | local and published Pages URL | Playwright Chromium |
 | `impeccable detect` design lint | local and published Pages URL | |

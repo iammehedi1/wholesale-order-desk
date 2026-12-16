@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cents, csv, escape, money, requiredText, serial, table, whole } from './ui.mjs';
+import { cents, csv, escape, money, requiredText, select, serial, table, whole } from './ui.mjs';
 
 test('cents parses decimal strings without floating-point drift', () => {
   assert.equal(cents('0.29', 'Amount'), 29);
@@ -30,6 +30,19 @@ test('whole accepts only safe integers inside the range', () => {
   assert.equal(whole('0', 'Qty', 0), 0);
 });
 
+test('whole rejects non-decimal notation, booleans and arrays', () => {
+  for (const bad of ['0x10', '0b11', '1e2', '+4', '3.5', true, [2], { toString: () => '3' }]) {
+    assert.throws(() => whole(bad, 'Qty'), /whole number/, String(bad));
+  }
+  for (const good of ['3', '03', '3.0', 3]) assert.equal(whole(good, 'Qty'), 3);
+});
+
+test('cents rejects non-scalar inputs instead of stringifying them', () => {
+  for (const bad of [[29], { toString: () => '1' }, true]) {
+    assert.throws(() => cents(bad, 'Amount'), /two decimal places/, String(bad));
+  }
+});
+
 test('requiredText trims and enforces length', () => {
   assert.equal(requiredText('  Ana  ', 'Name'), 'Ana');
   assert.throws(() => requiredText('   ', 'Name'), /Enter name/);
@@ -47,6 +60,17 @@ test('escape and table keep user text out of the markup', () => {
   const html = table(['Name'], [[escape('<b>')]]);
   assert.ok(html.includes('&lt;b&gt;') && !html.includes('<b>'));
   assert.ok(table(['Name'], [], 'Nothing yet').includes('Nothing yet'));
+});
+
+test('select marks only one option selected for a zero value', () => {
+  const html = select('cases', 'Cases', [['0', 'Zero'], ['1', 'One']], 0);
+  assert.equal((html.match(/ selected/g) ?? []).length, 1);
+  assert.ok(html.includes('<option value="0" selected>'));
+  assert.equal((select('cases', 'Cases', [['1', 'One']], '').match(/ selected/g) ?? []).length, 1);
+});
+
+test('csv of no rows is empty', () => {
+  assert.equal(csv([]), '');
 });
 
 test('money and serial format consistently', () => {

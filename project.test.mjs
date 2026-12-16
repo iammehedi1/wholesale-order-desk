@@ -109,6 +109,28 @@ test('view escapes catalogue text', () => {
   assert.ok(!view(state).includes('<script>alert(1)'));
 });
 
+test('view escapes state-derived quantity and history fields', () => {
+  const state = seed();
+  state.products[0].pack = '<img src=x onerror=alert(1)>';
+  state.cart['PAP-24'] = '"><script>alert(1)</script>';
+  state.orders = [{
+    id: 'WH-001', total: 10000, savings: 0,
+    lines: [{ id: 'PAP-24', name: 'Field Notes pad', cases: 1, units: '<img src=y onerror=alert(2)>', unitPrice: 250, total: 10000, savings: 0 }],
+  }];
+  const html = view(state);
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(!html.includes('<script>alert(1)</script>'));
+  assert.ok(!html.includes('<img src=y'));
+});
+
+test('order forms disable native validation so inline errors remain reachable', () => {
+  const state = seed();
+  apply(state, 'add', { id: 'PAP-24', cases: 1 });
+  const forms = view(state).match(/<form\b[^>]*>/g) ?? [];
+  assert.equal(forms.length, 5);
+  assert.ok(forms.every(tag => /\bnovalidate\b/.test(tag)));
+});
+
 // Seeded property test: random add/update/remove/place sequences keep the books consistent.
 function prng(seedValue) {
   let a = seedValue >>> 0;

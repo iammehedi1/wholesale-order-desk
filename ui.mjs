@@ -11,14 +11,15 @@ export function requireThat(condition, message) {
 }
 
 export function whole(value, label, min = 1, max = 99999) {
-  const parsed = Number(value);
-  requireThat(String(value ?? '').trim() && Number.isSafeInteger(parsed) && parsed >= min && parsed <= max,
+  const text = typeof value === 'string' ? value.trim() : '';
+  const parsed = typeof value === 'number' ? value : /^\d+(?:\.0*)?$/.test(text) ? Number(text) : NaN;
+  requireThat(Number.isSafeInteger(parsed) && parsed >= min && parsed <= max,
     `${label} must be a whole number from ${min} to ${max}.`);
   return parsed;
 }
 
 export function cents(value, label, min = 1) {
-  const str = String(value ?? '').trim();
+  const str = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
   requireThat(/^\d{1,7}(\.\d{1,2})?$/.test(str), `Enter ${label.toLowerCase()} with up to two decimal places.`);
   const [dollars, fraction = ''] = str.split('.');
   const amount = Number(dollars) * 100 + Number(fraction.padEnd(2, '0'));
@@ -55,11 +56,11 @@ export function field(name, label, { type = 'text', value = '', hint = '', min, 
 }
 
 export function select(name, label, options, value = '') {
-  return `<label><span>${escape(label)}</span><select name="${escape(name)}" required><option value="" disabled${value ? '' : ' selected'}>Choose ${escape(label.toLowerCase())}</option>${options.map(([key, text]) => `<option value="${escape(key)}"${String(key) === String(value) ? ' selected' : ''}>${escape(text)}</option>`).join('')}</select></label>`;
+  return `<label><span>${escape(label)}</span><select name="${escape(name)}" required><option value="" disabled${value === '' || value === null || value === undefined ? ' selected' : ''}>Choose ${escape(label.toLowerCase())}</option>${options.map(([key, text]) => `<option value="${escape(key)}"${String(key) === String(value) ? ' selected' : ''}>${escape(text)}</option>`).join('')}</select></label>`;
 }
 
 export function form(action, fields, label, id = '') {
-  return `<form data-action="${escape(action)}" data-id="${escape(id)}"><div class="fields">${fields.join('')}</div><button class="primary" type="submit">${escape(label)}</button></form>`;
+  return `<form data-action="${escape(action)}" data-id="${escape(id)}" novalidate><div class="fields">${fields.join('')}</div><button class="primary" type="submit">${escape(label)}</button></form>`;
 }
 
 export function table(headers, rows, empty = 'There are no records yet.') {
@@ -72,6 +73,7 @@ export function summary(pairs) {
 }
 
 export function csv(rows) {
+  if (!rows.length) return '';
   return rows.map(row => row.map(value => {
     let text = String(value ?? '');
     if (typeof value === 'string' && /^[\s]*[=+\-@]/.test(text)) text = "'" + text;

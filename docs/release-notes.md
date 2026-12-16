@@ -1,5 +1,20 @@
 # Release notes
 
+## Unreleased
+
+- Hardening pass on the existing code and tests: saved-state validation and fallback in `app.mjs`, storage-failure-safe reset, escaping of all state-derived values in `view`, `novalidate` on order forms, stricter `whole`/`cents` input parsing, single selected option in `select` for `0`, empty output from `csv([])`, and the Pages workflow restricted to `refs/heads/main`.
+- `package.json` version set to 1.1.2 to match the changelog.
+
+### Checks run locally (macOS, Node 24.24.0)
+
+- `npm test`: 30 tests pass.
+- `npm run coverage`: 30 tests pass; line coverage `project.mjs` 100%, `ui.mjs` 97.56%.
+- `npm run sample` and `git diff --exit-code -- docs/sample-session.txt docs/sample-order.csv`: passed; generated sample files unchanged.
+
+### Not covered
+
+- GitHub Actions workflow changes were not executed locally; browser, CI and published URL checks are not run yet.
+
 ## v1.1.1 - 2026-12-16
 
 - After the tag: the Pages artifact is named `github-pages-<run_attempt>` in upload and deploy so a re-run can never find two artifacts; `package.json` version set to 1.1.1. CI-only change.
