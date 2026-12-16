@@ -1,7 +1,8 @@
 # Release notes
 
-## Unreleased
+## v1.1.2 - 2026-12-17
 
+- Per-field validation: every invalid field is reported with `aria-invalid` and its own message, plus a focusable error summary (the 1.1.2 entries in `CHANGELOG.md`).
 - Hardening pass on the existing code and tests: saved-state validation and fallback in `app.mjs`, storage-failure-safe reset, escaping of all state-derived values in `view`, `novalidate` on order forms, stricter `whole`/`cents` input parsing, single selected option in `select` for `0`, empty output from `csv([])`, and the Pages workflow restricted to `refs/heads/main`.
 - `package.json` version set to 1.1.2 to match the changelog.
 

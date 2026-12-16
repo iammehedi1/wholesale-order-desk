@@ -1,18 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 - 2026-12-17
 
+- Validation reports every invalid field through `validate` in `project.mjs`, and `apply` uses the same checks. Every invalid field gets `aria-invalid="true"` and an `aria-describedby` pointing at its own message; valid fields lose stale attributes. The error summary is placed inside the form or action container and receives focus.
+- Tests: added per-field validation tests and an `app.test.mjs` DOM-stub test (21 tests total). Local `npm run coverage` and `npm run sample` pass; CI, browser and published URL checks are not run yet.
 - `app.mjs` validates saved `localStorage` state before rendering; malformed state falls back to the seed with the existing notice instead of crashing at start-up. Reset still clears in-memory state when storage access throws.
 - `project.mjs` escapes state-derived values in `view` (pack size, cart quantities, history units) and sets `novalidate` on order forms so native constraint validation does not bypass inline field errors and the focusable summary.
 - `ui.mjs`: `whole` accepts only decimal whole-number values instead of coercing hex, scientific notation, booleans or arrays; `cents` rejects non-scalar inputs; `select` marks one option selected when the value is `0`; `csv` returns empty output for no rows.
 - CI: Pages assembly, upload and deploy are restricted to `refs/heads/main` again, so `workflow_dispatch` on another branch cannot publish.
 - `package.json` version aligned with the existing 1.1.2 changelog entry.
 - Tests: 30 total (9 added). `npm run coverage` and `npm run sample` pass locally; CI, browser and published URL checks are not run yet.
-
-## 1.1.2 - 2026-12-16
-
-- Validation reports every invalid field through `validate` in `project.mjs`, and `apply` uses the same checks. Every invalid field gets `aria-invalid="true"` and an `aria-describedby` pointing at its own message; valid fields lose stale attributes. The error summary is placed inside the form or action container and receives focus.
-- Tests: added per-field validation tests and an `app.test.mjs` DOM-stub test (21 tests total). Local `npm run coverage` and `npm run sample` pass; CI, browser and published URL checks are not run yet.
 
 ## 1.1.1 - 2026-12-16
 
